@@ -8,6 +8,8 @@ Ideal for libraries where Jellyfin manages local STRM files, metadata and extern
 
 ## Downloads
 
+[Releases](https://github.com/godmiracle/iina-jellyfin-companion/releases) · [Changelog](CHANGELOG.md) · [Build status](https://github.com/godmiracle/iina-jellyfin-companion/actions)
+
 | Component | Version | Install |
 | --- | --- | --- |
 | IINA Jellyfin Companion · STRM | 0.2.1 | [Download .iinaplgz](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/downloads/Jellyfin-Companion-STRM-v0.2.1.iinaplgz) |
@@ -66,7 +68,7 @@ Automatic season playlist population is disabled in STRM bridge mode because the
 
 ## Development and build
 
-Node.js 18+ is required. Packaging requires IINA installed at `/Applications/IINA.app`.
+Node.js 18+ and Python 3 are required. Packaging works on macOS and Linux without an IINA installation.
 
 ```sh
 npm ci
@@ -77,7 +79,15 @@ npm run pack
 - `src/`: plugin source
 - `dist/index.js`: bundled plugin entry for IINA's GitHub installation
 - `userscript/`: userscript and its test
-- `downloads/`: versioned IINA installation packages
+- `downloads/`: initial fallback package
+- `build/release/`: locally generated plugin archives
+
+### Updates and releases
+
+- IINA: Install from this GitHub repository or its plugin package, then check for updates in IINA plugin settings. The plugin identifier stays unchanged, so preferences should normally be retained; re-pair if needed.
+- Userscript: Install using the link above; compatible managers check the script version and update URL.
+- Maintainers: Update the version in `Info.json`, `package.json` and `package-lock.json`, increment `ghVersion`, and bump the userscript version when it changes. Update the bilingual changelog, README versions and download guidance. Run `npm run check` and commit the generated `dist/index.js`.
+- In Actions → Publish release → Run workflow, select main, or push a matching `vX.Y.Z` tag. The workflow validates versions, packages files, produces SHA-256 checksums and creates a GitHub release without overwriting an existing release.
 
 v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
 

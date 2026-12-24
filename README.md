@@ -8,6 +8,8 @@ Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-c
 
 ## 下载与版本
 
+[正式发布](https://github.com/godmiracle/iina-jellyfin-companion/releases) · [更新日志](CHANGELOG.md) · [构建状态](https://github.com/godmiracle/iina-jellyfin-companion/actions)
+
 | 组件 | 版本 | 安装 |
 | --- | --- | --- |
 | IINA Jellyfin Companion · STRM | 0.2.1 | [下载 .iinaplgz](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/downloads/Jellyfin-Companion-STRM-v0.2.1.iinaplgz) |
@@ -66,7 +68,7 @@ STRM 桥接模式暂不自动构建整季播放列表，因为上游 Download AP
 
 ## 开发与构建
 
-需要 Node.js 18+；打包还需要安装 IINA 到 `/Applications/IINA.app`。
+需要 Node.js 18+ 和 Python 3；macOS、Linux 均可构建，无需安装 IINA。
 
 ```sh
 npm ci
@@ -77,7 +79,15 @@ npm run pack
 - `src/`：插件源代码
 - `dist/index.js`：构建后的插件入口，供 IINA 从 GitHub 安装
 - `userscript/`：油猴脚本及其测试
-- `downloads/`：对应版本的 IINA 安装包
+- `downloads/`：首版备用安装包
+- `build/release/`：本地构建的安装包
+
+### 更新与发布
+
+- IINA：通过 GitHub 仓库安装，或安装本仓库下载的插件包后，在 IINA 插件设置中检查更新。插件标识保持不变，更新通常保留配对设置；必要时重新配对。
+- 油猴：使用上方安装链接，脚本管理器会根据 `@version` 和更新地址检查更新。
+- 维护者：更新 `Info.json`、`package.json`、`package-lock.json` 的版本，递增 `ghVersion`；油猴脚本变更时同步更新其 `@version`。更新双语日志、README 版本与下载指引，运行 `npm run check` 并提交生成的 `dist/index.js`。
+- 在 Actions → Publish release → Run workflow 中选择 main 发布，或推送与插件版本一致的 `vX.Y.Z` 标签。流程会校验版本、打包、生成 SHA-256 校验文件并创建 GitHub Release，不覆盖已发布的版本。
 
 目前 v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
 

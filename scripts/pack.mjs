@@ -1,24 +1,35 @@
-import { cp, mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const pluginDir = path.join(root, 'build', 'local.jellyfin.companion.strm.iinaplugin');
 const info = JSON.parse(await readFile(path.join(root, 'Info.json'), 'utf8'));
-const archive = path.join(root, `${path.basename(pluginDir)}-${info.version}.iinaplgz`);
-
-await rm(path.join(root, 'build'), { recursive: true, force: true });
+const archive = path.join(root, 'build', 'release', `Jellyfin-Companion-STRM-v${info.version}.iinaplgz`);
+await mkdir(path.dirname(archive), { recursive: true });
 await rm(archive, { force: true });
-await mkdir(path.join(pluginDir, 'dist'), { recursive: true });
-await cp(path.join(root, 'Info.json'), path.join(pluginDir, 'Info.json'));
-await cp(path.join(root, 'LICENSE'), path.join(pluginDir, 'LICENSE'));
-await cp(path.join(root, 'README.md'), path.join(pluginDir, 'README.md'));
-await cp(path.join(root, 'README.en.md'), path.join(pluginDir, 'README.en.md'));
-await cp(path.join(root, 'preferences.html'), path.join(pluginDir, 'preferences.html'));
-await cp(path.join(root, 'dist', 'index.js'), path.join(pluginDir, 'dist', 'index.js'));
 
-execFileSync('/Applications/IINA.app/Contents/MacOS/iina-plugin', ['pack', path.relative(root, pluginDir)], {
-  cwd: root,
-  stdio: 'inherit'
-});
+// IINA's plugin CLI produces a ZIP with Info.json and the entry at its root.
+// A fixed timestamp and an explicit file list avoid local metadata and secrets.
+execFileSync('python3', ['-c', `
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import json, sys
+root, archive = Path(sys.argv[1]), Path(sys.argv[2])
+files = ['Info.json', 'LICENSE', 'README.md', 'README.en.md', 'CHANGELOG.md',
+         'preferences.html', 'dist/index.js']
+with ZipFile(archive, 'w') as out:
+    for name in sorted(files):
+        info = ZipInfo(name, (2020, 1, 1, 0, 0, 0))
+        info.compress_type = ZIP_DEFLATED
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        out.writestr(info, (root / name).read_bytes(), compresslevel=9)
+with ZipFile(archive) as out:
+    assert out.testzip() is None
+    assert set(out.namelist()) == set(files)
+    info = json.loads(out.read('Info.json'))
+    assert info['entry'] in out.namelist()
+    assert info['preferencesPage'] in out.namelist()
+`, root, archive], { stdio: 'inherit' });
+console.log(archive);

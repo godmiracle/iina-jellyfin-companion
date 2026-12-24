@@ -1,0 +1,71 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'godmiracle/iina-jellyfin-companion' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run check
+      - run: git diff --exit-code -- dist/index.js
+      - run: npm run pack
+      - run: node scripts/release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: build/release/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: release
+      - name: Publish immutable version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          shopt -s nullglob
+          archives=(Jellyfin-Companion-STRM-v*.iinaplgz)
+          [[ ${#archives[@]} == 1 ]]
+          tag="${archives[0]#Jellyfin-Companion-STRM-}"
+          tag="${tag%.iinaplgz}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite."
+            exit 1
+          fi
+          # An existing tag must resolve to this build, not an older commit.
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+            resolved=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+            [[ "$resolved" == "$BUILD_SHA" ]]
+          fi
+          gh release create "$tag" "${archives[0]}" embyLaunchPotplayer.user.js SHA256SUMS.txt \
+            --target "$BUILD_SHA" --title "Jellyfin Companion · STRM $tag" \
+            --notes-file release-notes.md

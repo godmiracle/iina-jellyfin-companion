@@ -2,16 +2,30 @@ name: Check
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: jdx/mise-action@v4
+      - uses: actions/setup-node@v6
         with:
-          install: true
-          cache: true
+          node-version: '24'
       - run: npm ci
-      - run: mise run check
+      - run: npm run check
+      - run: git diff --exit-code -- dist/index.js
+      - run: npm run pack
+      - run: node scripts/release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellyfin-companion-build
+          path: |
+            build/release/*.iinaplgz
+            build/release/*.user.js
+            build/release/SHA256SUMS.txt
+          if-no-files-found: error
