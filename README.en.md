@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-A lightweight Jellyfin playback companion for IINA on macOS, forked from [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion). Together with the embyLaunchPotplayer userscript, it loads Jellyfin external subtitles and reports playback progress while playing an STRM's original video URL.
+A lightweight Jellyfin playback companion for IINA on macOS, forked from [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion). Together with the Jellyfin External Player · STRM userscript (formerly embyLaunchPotplayer), it loads Jellyfin external subtitles and reports playback progress while playing an STRM's original video URL.
 
 Ideal for libraries where Jellyfin manages local STRM files, metadata and external subtitles, and the player accesses remote videos directly. No additional media browser or video proxy is required.
 
@@ -12,8 +12,8 @@ Ideal for libraries where Jellyfin manages local STRM files, metadata and extern
 
 | Component | Version | Install |
 | --- | --- | --- |
-| IINA Jellyfin Companion · STRM | 0.2.1 | [Download .iinaplgz](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/downloads/Jellyfin-Companion-STRM-v0.2.1.iinaplgz) |
-| embyLaunchPotplayer | 1.2.7 | [Install userscript](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
+| IINA Jellyfin Companion · STRM | 0.2.2 | [Download .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.2/Jellyfin-Companion-STRM-v0.2.2.iinaplgz) |
+| Jellyfin External Player · STRM | 1.2.8 | [Install userscript](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
 
 Alternatively, select Install from GitHub in IINA's plugin settings and enter `godmiracle/iina-jellyfin-companion`. For first-time setup, the local package makes it easier to confirm the matching version.
 
@@ -37,6 +37,8 @@ Alternatively, select Install from GitHub in IINA's plugin settings and enter `g
 5. In IINA Settings → Plugins → Jellyfin Companion · STRM → Preferences, paste the copied configuration in the pairing field and close Settings to save. **It contains the current login token; do not share it. Clear the clipboard after pasting if desired.**
 6. Back in Jellyfin, enable **IINA STRM 字幕桥接** (IINA STRM subtitle bridge), save, and click IINA.
 7. Check the subtitle menu after playback starts. The plugin should display `Jellyfin: loaded N/N subtitles`. If there are multiple external tracks, select the desired track in IINA.
+
+> Existing embyLaunchPotplayer users: the display name changed, but the update URL and internal settings keys are unchanged. If your manager installs it as a separate script, disable the old one to avoid duplicate buttons.
 
 ## How it works
 
@@ -89,12 +91,12 @@ npm run pack
 - Maintainers: Update the version in `Info.json`, `package.json` and `package-lock.json`, increment `ghVersion`, and bump the userscript version when it changes. Update the bilingual changelog, README versions and download guidance. Run `npm run check` and commit the generated `dist/index.js`.
 - Merging a new version of `Info.json` into main publishes automatically. Alternatively, select main in Actions → Publish release → Run workflow, or push a matching `vX.Y.Z` tag. The workflow validates versions, packages files, produces SHA-256 checksums and creates a GitHub release without overwriting an existing release.
 
-v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
+v0.2.2 / v1.2.8 updates the userscript display name, attribution and release metadata only. v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
 
 ## Credits and licenses
 
 - Original IINA plugin: [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion), MIT; see [LICENSE](LICENSE) and [upstream README](UPSTREAM-README.md).
-- Original userscript: [bpking1/embyExternalUrl](https://github.com/bpking1/embyExternalUrl), MIT; see retained attribution in the script and its [license](userscript/LICENSE).
+- Original userscript: [bpking1/embyExternalUrl](https://github.com/bpking1/embyExternalUrl), MIT; original author @bpking, copyright notice jerry1119; see retained attribution in the script and its [license](userscript/LICENSE).
 - STRM adaptation and maintenance: [@godmiracle](https://github.com/godmiracle).
 
 Independent community project; not affiliated with Jellyfin or IINA. Use only with media and servers you are authorized to access.

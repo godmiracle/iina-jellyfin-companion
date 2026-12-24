@@ -1,7 +1,7 @@
 {
   "name": "Jellyfin Companion \u00b7 STRM",
   "identifier": "local.jellyfin.companion.strm",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Jellyfin STRM direct play, NAS subtitles, and progress sync. Based on Jellyfin Companion.",
   "author": {
     "name": "yxwyoyoyo",
@@ -22,5 +22,5 @@
   },
   "preferencesPage": "preferences.html",
   "ghRepo": "godmiracle/iina-jellyfin-companion",
-  "ghVersion": 1
+  "ghVersion": 2
 }

@@ -2,7 +2,7 @@
 
 **中文** | [English](README.en.md)
 
-Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion)，配合 embyLaunchPotplayer 油猴脚本，让 IINA 在 STRM 直连播放时自动加载 Jellyfin 外挂字幕并同步播放进度。
+Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion)，配合 Jellyfin 外部播放器 · STRM 油猴脚本（原 embyLaunchPotplayer），让 IINA 在 STRM 直连播放时自动加载 Jellyfin 外挂字幕并同步播放进度。
 
 > 适用于使用 Jellyfin 管理本地 STRM、外挂字幕和元数据，同时由播放器直接访问远程视频链接的媒体库。无需在 IINA 内另建媒体库，也无需新增视频中转服务。
 
@@ -12,8 +12,8 @@ Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-c
 
 | 组件 | 版本 | 安装 |
 | --- | --- | --- |
-| IINA Jellyfin Companion · STRM | 0.2.1 | [下载 .iinaplgz](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/downloads/Jellyfin-Companion-STRM-v0.2.1.iinaplgz) |
-| embyLaunchPotplayer | 1.2.7 | [安装油猴脚本](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
+| IINA Jellyfin Companion · STRM | 0.2.2 | [下载 .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.2/Jellyfin-Companion-STRM-v0.2.2.iinaplgz) |
+| Jellyfin 外部播放器 · STRM | 1.2.8 | [安装油猴脚本](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
 
 也可以在 IINA 的插件设置中选择「从 GitHub 安装」，输入 `godmiracle/iina-jellyfin-companion`。建议首次使用下载包，以便确认安装的是匹配版本。
 
@@ -37,6 +37,8 @@ Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-c
 5. 在 IINA → 设置 → 插件 → Jellyfin Companion · STRM → 偏好设置，将配置粘贴到配对框，关闭设置保存。**配置包含当前登录令牌，勿分享，粘贴后可清空剪贴板。**
 6. 回到 Jellyfin，在脚本设置中开启「IINA STRM 字幕桥接」，保存并点击 IINA。
 7. 播放开始后，检查 IINA 的字幕菜单；正常时会提示 `Jellyfin: loaded N/N subtitles`。如果有多条外挂字幕，可手动选择所需轨道。
+
+> 原 embyLaunchPotplayer 用户：脚本已更名，保留原更新链接和内部设置标识。若脚本管理器将其识别为新脚本，请停用旧版，避免重复按钮。
 
 ## 工作原理
 
@@ -89,12 +91,12 @@ npm run pack
 - 维护者：更新 `Info.json`、`package.json`、`package-lock.json` 的版本，递增 `ghVersion`；油猴脚本变更时同步更新其 `@version`。更新双语日志、README 版本与下载指引，运行 `npm run check` 并提交生成的 `dist/index.js`。
 - 将新版本的 `Info.json` 合并到 main 会自动发布，也可在 Actions → Publish release → Run workflow 中手动发布，或推送与插件版本一致的 `vX.Y.Z` 标签。流程会校验版本、打包、生成 SHA-256 校验文件并创建 GitHub Release，不覆盖已发布的版本。
 
-目前 v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
+v0.2.2 / v1.2.8 仅更新油猴脚本名称、作者署名及发布信息，播放逻辑未改动。v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
 
 ## 署名及许可证
 
 - IINA 插件原项目：[yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion)，MIT，保留 [LICENSE](LICENSE) 与 [原版 README](UPSTREAM-README.md)。
-- 油猴脚本原项目：[bpking1/embyExternalUrl](https://github.com/bpking1/embyExternalUrl)，MIT，保留脚本作者署名及 [原始许可证](userscript/LICENSE)。
+- 油猴脚本原项目：[bpking1/embyExternalUrl](https://github.com/bpking1/embyExternalUrl)，MIT，原作者 @bpking，版权声明保留 jerry1119，保留 [原始许可证](userscript/LICENSE)。
 - STRM 适配及维护：[@godmiracle](https://github.com/godmiracle)。
 
 非 Jellyfin 或 IINA 官方项目。请仅用于有权访问的媒体及服务器。

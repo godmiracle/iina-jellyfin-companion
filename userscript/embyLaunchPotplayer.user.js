@@ -1,16 +1,17 @@
 // ==UserScript==
-// @name         embyLaunchPotplayer
-// @name:en      embyLaunchPotplayer
-// @name:zh      embyLaunchPotplayer
-// @name:zh-CN   embyLaunchPotplayer
+// @name         Jellyfin External Player · STRM
+// @name:en      Jellyfin External Player · STRM
+// @name:zh      Jellyfin 外部播放器 · STRM
+// @name:zh-CN   Jellyfin 外部播放器 · STRM
 // @namespace    http://tampermonkey.net/
-// @version      1.2.7
-// @description  Emby / Jellyfin external player launcher (SPA and STRM support)
-// @description:zh-cn emby/jellfin call external player
-// @description:en  emby/jellfin to external player
+// @version      1.2.8
+// @description  Launch external players from Jellyfin with STRM direct play and IINA subtitle bridging; also supports Emby.
+// @description:zh-CN 从 Jellyfin 唤起外部播放器，支持 STRM 直连、IINA 外挂字幕桥接，兼容 Emby。
+// @description:en Launch external players from Jellyfin with STRM direct play and IINA subtitle bridging; also supports Emby.
 // @license      MIT
-// @author       @bpking
-// @github       https://github.com/bpking1/embyExternalUrl
+// @author       @bpking (original) / @godmiracle (STRM adaptation and maintenance)
+// @github       https://github.com/godmiracle/iina-jellyfin-companion
+// @source       https://github.com/bpking1/embyExternalUrl
 // @match        *://*/web/index.html
 // @match        *://*/web/
 // @match        *://*/web/*
@@ -22,6 +23,34 @@
 // @homepageURL  https://github.com/godmiracle/iina-jellyfin-companion
 // @supportURL   https://github.com/godmiracle/iina-jellyfin-companion/issues
 // ==/UserScript==
+
+/*
+ * Formerly embyLaunchPotplayer.
+ * Original script: @bpking — https://github.com/bpking1/embyExternalUrl
+ * STRM adaptation and maintenance: @godmiracle — https://github.com/godmiracle/iina-jellyfin-companion
+ *
+ * MIT License
+ *
+ * Copyright (c) 2022 jerry1119
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
 
 (function () {
     'use strict';
