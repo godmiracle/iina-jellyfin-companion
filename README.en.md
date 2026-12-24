@@ -12,8 +12,8 @@ Ideal for libraries where Jellyfin manages local STRM files, metadata and extern
 
 | Component | Version | Install |
 | --- | --- | --- |
-| IINA Jellyfin Companion · STRM | 0.2.2 | [Download .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.2/Jellyfin-Companion-STRM-v0.2.2.iinaplgz) |
-| Jellyfin External Player · STRM | 1.2.8 | [Install userscript](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
+| IINA Jellyfin Companion · STRM | 0.2.3 | [Download .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.3/Jellyfin-Companion-STRM-v0.2.3.iinaplgz) |
+| Jellyfin External Player · STRM | 1.2.9 | [Install userscript](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
 
 Alternatively, select Install from GitHub in IINA's plugin settings and enter `godmiracle/iina-jellyfin-companion`. For first-time setup, the local package makes it easier to confirm the matching version.
 
@@ -55,6 +55,10 @@ The userscript appends an IINA-specific URL marker containing only a random pair
 
 The user explicitly copies the pairing configuration from the browser to IINA. The Jellyfin login token is stored in the plugin's local preferences (**not the system Keychain**), and is not added to the remote video URL. Never submit pairing configs, authentication data or URLs containing `api_key` to GitHub or issues.
 
+## Emby STRM direct play
+
+In an Emby item detail page, open the external-player settings below native playback controls, enable **STRM direct play**, and save. Reopen settings and click **检测播放线路** (Check playback route) to inspect whether an original HTTP(S) URL was selected or the Emby streaming endpoint was used. This only resolves media metadata; it does not request video bytes or follow redirects. Actual playback depends on the source, network and player's redirect support. Sources requiring special headers or an opening session, or not exposing an original URL, fall back to the server endpoint. Emby tokens are never appended to raw URLs. IINA subtitle bridging remains Jellyfin-only.
+
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -91,7 +95,7 @@ npm run pack
 - Maintainers: Update the version in `Info.json`, `package.json` and `package-lock.json`, increment `ghVersion`, and bump the userscript version when it changes. Update the bilingual changelog, README versions and download guidance. Run `npm run check` and commit the generated `dist/index.js`.
 - Merging a new version of `Info.json` into main publishes automatically. Alternatively, select main in Actions → Publish release → Run workflow, or push a matching `vX.Y.Z` tag. The workflow validates versions, packages files, produces SHA-256 checksums and creates a GitHub release without overwriting an existing release.
 
-v0.2.2 / v1.2.8 updates the userscript display name, attribution and release metadata only. v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
+v0.2.3 / v1.2.9 places Emby external-player controls on a separate left-aligned row below native playback controls with responsive wrapping. Emby STRM resolution now consults PlaybackInfo and offers a route diagnostic; Jellyfin layout and playback logic are unchanged. v0.2.2 / v1.2.8 updates the userscript display name, attribution and release metadata only. v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
 
 ## Credits and licenses
 

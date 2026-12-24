@@ -1,6 +1,6 @@
 {
   "name": "iina-jellyfin-companion-strm",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "type": "module",
   "description": "Minimal IINA companion for Jellyfin subtitles and playback progress.",

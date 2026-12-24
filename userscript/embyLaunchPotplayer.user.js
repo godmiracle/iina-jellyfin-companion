@@ -4,7 +4,7 @@
 // @name:zh      Jellyfin 外部播放器 · STRM
 // @name:zh-CN   Jellyfin 外部播放器 · STRM
 // @namespace    http://tampermonkey.net/
-// @version      1.2.8
+// @version      1.2.9
 // @description  Launch external players from Jellyfin with STRM direct play and IINA subtitle bridging; also supports Emby.
 // @description:zh-CN 从 Jellyfin 唤起外部播放器，支持 STRM 直连、IINA 外挂字幕桥接，兼容 Emby。
 // @description:en Launch external players from Jellyfin with STRM direct play and IINA subtitle bridging; also supports Emby.
@@ -166,6 +166,11 @@
         style.id = styleId;
         style.textContent = `
             #ExternalPlayersBtns {display:inline-flex!important;flex:0 1 auto!important;align-self:center;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 6px 8px;min-width:0;max-width:100%;box-sizing:border-box;color:inherit;vertical-align:middle}
+            /* Emby's native action container has its own flex ordering.
+               Mount inside it, on a dedicated row, so track selectors and
+               native playback buttons retain their original visual order. */
+            .mainDetailButtons:has(> #ExternalPlayersBtns[data-platform="emby"]) {flex-wrap:wrap!important}
+            #ExternalPlayersBtns[data-platform="emby"] {display:flex!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;grid-column:1/-1;order:999!important;align-self:stretch!important;justify-content:flex-start!important;text-align:left;margin:8px 0 0!important}
             #ExternalPlayersBtns .ep-button {display:inline-flex!important;justify-content:center;align-items:center;gap:7px;min-width:0;height:38px;min-height:38px;padding:0 11px;box-sizing:border-box;border:1px solid rgba(255,255,255,.19);border-radius:8px;background:rgba(128,128,128,.12);color:inherit;font-family:inherit;font-size:13px;font-weight:500;line-height:1.2;letter-spacing:normal;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:none}
             #ExternalPlayersBtns .ep-button:hover,#ExternalPlayersBtns .ep-button:focus-visible{background:rgba(128,128,128,.28);border-color:rgba(255,255,255,.42)}
             #ExternalPlayersBtns .ep-button:disabled{opacity:.55;cursor:wait}
@@ -290,7 +295,7 @@
             row.append(text,check);
             return {row,check,key};
         }
-        const direct = toggle("STRM 直连","优先使用媒体源提供的原始 HTTP 链接",lsKeys.strmDirect);
+        const direct = toggle("STRM 直连","优先使用媒体源提供的原始 HTTP 链接；不可直连时回退到服务器播放接口",lsKeys.strmDirect);
         const autoSub = toggle("自动匹配外挂字幕","网页未选中字幕时优先匹配中文外挂字幕；关闭后遵循网页选择",lsKeys.autoSubtitle);
         autoSub.check.checked = localStorage.getItem(lsKeys.autoSubtitle) !== "0";
         const iconOnly = toggle("仅显示图标",null,lsKeys.iconOnly);
@@ -337,6 +342,15 @@
             const ext = new URL(subUrl).pathname.split(".").pop();
             alert("字幕接口可访问\n格式：" + ext.toUpperCase() + "\n大小：" + blob.size + " 字节\n若外部播放器仍没有字幕，需检查播放器的 URL Scheme 支持。");
         });
+        const testRoute = button("检测播放线路");
+        testRoute.hidden = !isEmby;
+        bindAction(testRoute, async function () {
+            const media = await getEmbyMediaInfo();
+            const mode = media.routeMode === "direct" ? "原始 HTTP(S) 直连" : "Emby 服务器播放接口";
+            const host = new URL(media.streamUrl).host;
+            alert("播放线路：" + mode + "\n目标主机：" + host + "\n原因：" + media.routeReason +
+                "\n此检测仅解析当前已保存设置与媒体源，不请求视频、不跟随 302。实际能否播放以外部播放器为准。");
+        });
         const iinaBridge = toggle("IINA STRM 字幕桥接","配套安装 Jellyfin Companion · STRM 并完成配对后开启",lsKeys.iinaBridgeEnabled);
         const copyPair = button("复制 IINA 配对配置");
         bindAction(copyPair, async function () {
@@ -376,7 +390,7 @@
         actions.append(reset,save);
         const links = element("div","ep-footer-actions");
         links.style.flexWrap = "wrap";
-        links.append(copy,copySub,downloadSub,testSub,copyPair);
+        links.append(copy,copySub,downloadSub,testSub,testRoute,copyPair);
         footer.append(links,actions);
         body.append(head,info,list,notice,element("hr","ep-divider"),direct.row,autoSub.row,iconOnly.row,pot.row,iinaBridge.row,footer);
         dialog.append(body);
@@ -385,6 +399,20 @@
         document.body.append(dialog);
         refresh();
         dialog.showModal();
+    }
+    function mountPlayerToolbar(anchor, wrapper, emby) {
+        wrapper.dataset.platform = emby ? "emby" : "jellyfin";
+        if (emby) {
+            // Follow the native playback buttons rather than the surrounding
+            // detail container (which can reorder its flex/grid children).
+            anchor.append(wrapper);
+        } else {
+            anchor.insertAdjacentElement("afterend", wrapper);
+        }
+    }
+    function toolbarPositionCurrent(anchor, wrapper, emby) {
+        if (wrapper.dataset.platform !== (emby ? "emby" : "jellyfin")) return false;
+        return !emby || (wrapper.parentElement === anchor && anchor.lastElementChild === wrapper);
     }
     function init() {
         const mainDetailButtons = findDetailAnchor();
@@ -417,7 +445,7 @@
         gear.firstElementChild.setAttribute("aria-hidden","true");
         gear.onclick = openSettings;
         wrapper.append(gear);
-        mainDetailButtons.insertAdjacentElement("afterend",wrapper);
+        mountPlayerToolbar(mainDetailButtons, wrapper, isEmby);
     }
 
     const pageBase = location.origin + location.pathname.split(/\/web(?:\/|$)/i)[0].replace(/\/$/, "");
@@ -548,34 +576,63 @@
         return { streamUrl, subUrl, intent, itemId: item.Id, mediaSourceId: mediaSource.Id };
     }
 
-    async function getItemInfo() {
-        let userId = ApiClient._serverInfo.UserId;
-        let itemId = routeKey();
-        if (!itemId) throw Error("未找到当前影片 ID");
-        let response = await ApiClient.getItem(userId, itemId);
-        // Continue playing next episode of current series
-        if (response.Type == "Series") {
-            let seriesNextUpItems = await ApiClient.getNextUpEpisodes({ SeriesId: itemId, UserId: userId });
-            if (seriesNextUpItems.Items.length > 0) {
-                console.log("nextUpItemId: " + seriesNextUpItems.Items[0].Id);
-                return await ApiClient.getItem(userId, seriesNextUpItems.Items[0].Id);
-            }
+    async function getItemInfo(client, userId, itemId) {
+        let item = await client.getItem(userId, itemId);
+        if (item.Type === "Series") {
+            const next = await client.getNextUpEpisodes({ SeriesId: itemId, UserId: userId });
+            if (next?.Items?.length) return client.getItem(userId, next.Items[0].Id);
         }
-        // Play first episode of current season
-        if (response.Type == "Season") {
-            let seasonItems = await ApiClient.getItems(userId, { parentId: itemId });
-            console.log("seasonItemId: " + seasonItems.Items[0].Id);
-            return await ApiClient.getItem(userId, seasonItems.Items[0].Id);
+        if (item.Type === "Season") {
+            const season = await client.getItems(userId, { parentId: itemId, IsFolder: false, Limit: 1 });
+            if (!season?.Items?.length) throw Error("该季度没有可播放的视频");
+            return client.getItem(userId, season.Items[0].Id);
         }
-        // Play current episode or movie
-        if (response.MediaSources?.length > 0) {
-            console.log("itemId:  " + itemId);
-            return response;
+        if (item.MediaSources?.length || ["Movie","Episode","Video","MusicVideo","Audio","Program","TvChannel"].includes(item.Type)) return item;
+        const first = await client.getItems(userId, { parentId: itemId, Recursive: true, IsFolder: false, Limit: 1 });
+        if (!first?.Items?.length) throw Error("该目录没有可播放的视频");
+        return client.getItem(userId, first.Items[0].Id);
+    }
+
+    function embyApiBase(base) {
+        const clean = base.replace(/\/$/, "");
+        return /\/emby$/i.test(clean) ? clean : clean + "/emby";
+    }
+    function originalHttpPath(path, apiBase) {
+        if (typeof path !== "string" || !/^https?:\/\//i.test(path) || /[\r\n]/.test(path)) return "";
+        try {
+            const url = new URL(path);
+            if (url.username || url.password || !url.hostname || /\.strm$/i.test(url.pathname)) return "";
+            // A media-server endpoint is not the raw remote STRM URL.
+            if (url.origin === new URL(apiBase).origin &&
+                /\/(?:videos\/[^/]+\/(?:stream(?:[./]|$)|master\.m3u8)|items\/[^/]+\/download(?:[./]|$))/i.test(url.pathname)) return "";
+            return path;
+        } catch { return ""; }
+    }
+    function selectEmbySource(itemSources, playbackSources, selected, apiBase) {
+        const original = itemSources.find(m => String(m.Id) === String(selected)) || (!selected ? itemSources[0] : null);
+        const fresh = playbackSources.find(m => String(m.Id) === String(selected || original?.Id)) || (!selected && (!original || (itemSources.length === 1 && playbackSources.length === 1)) ? playbackSources[0] : null);
+        if (original && fresh) {
+            const sameSource = String(original.Id) === String(fresh.Id);
+            const path = originalHttpPath(fresh.Path, apiBase) ||
+                (sameSource ? originalHttpPath(original.Path, apiBase) : "") || fresh.Path || (sameSource ? original.Path : "");
+            return {...original, ...fresh, Path: path};
         }
-        // Default play first, episode/playlist first media
-        let firstItems = await ApiClient.getItems(userId, { parentId: itemId, Recursive: true, IsFolder: false, Limit: 1 });
-        console.log("firstItemId: " + firstItems.Items[0].Id);
-        return await ApiClient.getItem(userId, firstItems.Items[0].Id);
+        return fresh || original || null;
+    }
+    function embyPlaybackRoute(mediaSource, enabled, apiBase) {
+        if (!enabled) return { routeMode:"server", routeReason:"STRM 直连未开启" };
+        if (mediaSource.RequiresOpening || Object.keys(mediaSource.RequiredHttpHeaders || {}).length)
+            return { routeMode:"server", routeReason:"媒体源需要额外请求头或打开会话，外部播放器无法通用传递" };
+        const directUrl = originalHttpPath(mediaSource.Path, apiBase);
+        if (directUrl) return { routeMode:"direct", routeReason:"Emby 媒体源提供了原始 HTTP(S) 链接", directUrl };
+        return { routeMode:"server", routeReason:"Emby 未提供可直接使用的原始 HTTP(S) 链接" };
+    }
+    async function getEmbyPlaybackInfo(apiBase, id, userId, token) {
+        const url = new URL(apiBase + "/Items/" + encodeURIComponent(id) + "/PlaybackInfo");
+        url.searchParams.set("UserId", userId);
+        const response = await fetch(url, {headers:{"X-Emby-Token":token}, credentials:"same-origin", redirect:"error"});
+        if (!response.ok) throw Error("Emby PlaybackInfo HTTP " + response.status);
+        return response.json();
     }
 
     function safeURI(value) {
@@ -640,47 +697,51 @@
 
     async function getEmbyMediaInfo() {
         if (!isEmby) return getJellyfinMediaInfo();
-        let itemInfo = await getItemInfo();
-        let mediaSourceId = itemInfo.MediaSources[0].Id;
-        let selectSource = document.querySelector(selectors.selectSource);
-        if (selectSource && selectSource.value.length > 0) {
-            mediaSourceId = selectSource.value;
+        const client = CLIENTS().find(c => typeof c.getItem === "function" && typeof c.accessToken === "function");
+        if (!client) throw Error("未找到 Emby 网页客户端，请刷新页面");
+        const userId = client._serverInfo?.UserId || client.getCurrentUserId?.();
+        const accessToken = client.accessToken();
+        const routeId = routeKey();
+        if (!routeId || !userId || !accessToken) throw Error("无法读取 Emby 当前影片或登录凭证");
+        const itemInfo = await getItemInfo(client, userId, routeId);
+        const itemSources = itemInfo.MediaSources || [];
+        const selected = String(itemInfo.Id) === String(routeId) ? activeSelect(selectors.selectSource)?.value || "" : "";
+        const directEnabled = localStorage.getItem(lsKeys.strmDirect) === "1";
+        const apiBase = embyApiBase(pageBase);
+        let playbackInfo;
+        // PlaybackInfo can expose the resolved STRM URL even when the item
+        // metadata still points at a NAS .strm file. Never fetch the video itself.
+        if (directEnabled || !itemSources.length) {
+            try { playbackInfo = await getEmbyPlaybackInfo(apiBase, itemInfo.Id, userId, accessToken); }
+            catch { if (!itemSources.length) throw Error("无法获取 Emby 媒体源，请检查服务器与媒体库"); }
         }
-        // let selectAudio = document.querySelector("div[is='emby-scroller']:not(.hide) select.selectAudio:not([disabled])");
-        const accessToken = ApiClient.accessToken();
-        let mediaSource = itemInfo.MediaSources.find(m => m.Id == mediaSourceId) || itemInfo.MediaSources[0];
-        mediaSourceId = mediaSource.Id;
-        let uri = isEmby ? "/emby/videos" : "/Items";
-        let baseUrl = `${ApiClient._serverAddress}${uri}/${itemInfo.Id}`;
-        let subPath = getSubPath(mediaSource, itemInfo, itemInfo.Id === routeKey());
-        let subUrl = subPath.length > 0 ? `${baseUrl}${subPath}?api_key=${accessToken}` : "";
-        let streamUrl = `${baseUrl}/`;
-        if (mediaSource.Path.startsWith("http") && localStorage.getItem(lsKeys.strmDirect) === "1") {
-            streamUrl = mediaSource.Path;
-        } else {
-            let fileName = mediaSource.IsInfiniteStream ? `master.m3u8` : decodeURIComponent(mediaSource.Path.replace(fileNameReg, ""));
-            if (isEmby) {
-                if (mediaSource.IsInfiniteStream) {
-                    streamUrl += useRealFileName && mediaSource.Name ? `${mediaSource.Name}.m3u8` : fileName;
-                } else {
-                    // origin link: /emby/videos/401929/stream.xxx?xxx
-                    // modify link: /emby/videos/401929/stream/xxx.xxx?xxx
-                    // this is not important, hit "/emby/videos/401929/" path level still worked
-                    streamUrl += useRealFileName ? `stream/${fileName}` : `stream.${mediaSource.Container}`;
-                }
-            } else {
-                streamUrl += `Download`;
-                streamUrl += useRealFileName ? `/${fileName}` : "";
+        if (routeKey() !== routeId) throw Error("影片页面已切换，请重新点击");
+        const mediaSource = selectEmbySource(itemSources, playbackInfo?.MediaSources || [], selected, apiBase);
+        if (!mediaSource?.Id) throw Error("没有获取到当前选中的 Emby 媒体源");
+        const baseUrl = apiBase + "/Videos/" + encodeURIComponent(itemInfo.Id);
+        const subPath = getSubPath(mediaSource, itemInfo, String(itemInfo.Id) === String(routeId));
+        const sub = subPath ? new URL(baseUrl + subPath) : null;
+        if (sub) sub.searchParams.set("api_key", accessToken);
+        const route = embyPlaybackRoute(mediaSource, directEnabled, apiBase);
+        let streamUrl = route.directUrl;
+        if (!streamUrl) {
+            const container = String(mediaSource.Container || "").toLowerCase();
+            let relative = mediaSource.IsInfiniteStream ? "master.m3u8" :
+                (/^[a-z0-9]+$/.test(container) && container !== "strm" ? "stream." + container : "stream");
+            if (useRealFileName && !mediaSource.IsInfiniteStream) {
+                const fileName = String(mediaSource.Path || "").replace(fileNameReg, "");
+                if (fileName) relative = "stream/" + encodeURIComponent(fileName);
             }
-            streamUrl += `?api_key=${accessToken}&Static=true&MediaSourceId=${mediaSourceId}&DeviceId=${ApiClient._deviceId}`;
+            const stream = new URL(baseUrl + "/" + relative);
+            for (const [k,v] of Object.entries({
+                api_key:accessToken, Static:"true", MediaSourceId:mediaSource.Id,
+                DeviceId:client.deviceId?.() || client._deviceId, PlaySessionId:playbackInfo?.PlaySessionId
+            })) if (v != null && v !== "") stream.searchParams.set(k, v);
+            streamUrl = stream.href;
         }
-        let position = Math.floor((itemInfo.UserData?.PlaybackPositionTicks || 0) / 10000);
-        let intent = await getIntent(mediaSource, position);
-        return {
-            streamUrl: streamUrl,
-            subUrl: subUrl,
-            intent: intent,
-        }
+        const position = Math.floor((itemInfo.UserData?.PlaybackPositionTicks || 0) / 10000);
+        const intent = await getIntent(mediaSource, position);
+        return {streamUrl, subUrl:sub?.href || "", intent, routeMode:route.routeMode, routeReason:route.routeReason};
     }
 
     async function getIntent(mediaSource, position) {
@@ -991,7 +1052,7 @@
         isEmby = server;
         const anchor = findDetailAnchor();
         if (!anchor) return;
-        if (existing && existing.dataset.itemKey === key && lastAnchor === anchor && existing.isConnected && visible(existing)) return;
+        if (existing && existing.dataset.itemKey === key && lastAnchor === anchor && existing.isConnected && visible(existing) && toolbarPositionCurrent(anchor, existing, isEmby)) return;
         init();
         lastAnchor = anchor;
     }

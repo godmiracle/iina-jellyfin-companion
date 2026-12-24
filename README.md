@@ -12,8 +12,8 @@ Mac 上的轻量 Jellyfin 播放桥接插件，基于 [yxwyoyoyo/iina-jellyfin-c
 
 | 组件 | 版本 | 安装 |
 | --- | --- | --- |
-| IINA Jellyfin Companion · STRM | 0.2.2 | [下载 .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.2/Jellyfin-Companion-STRM-v0.2.2.iinaplgz) |
-| Jellyfin 外部播放器 · STRM | 1.2.8 | [安装油猴脚本](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
+| IINA Jellyfin Companion · STRM | 0.2.3 | [下载 .iinaplgz](https://github.com/godmiracle/iina-jellyfin-companion/releases/download/v0.2.3/Jellyfin-Companion-STRM-v0.2.3.iinaplgz) |
+| Jellyfin 外部播放器 · STRM | 1.2.9 | [安装油猴脚本](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
 
 也可以在 IINA 的插件设置中选择「从 GitHub 安装」，输入 `godmiracle/iina-jellyfin-companion`。建议首次使用下载包，以便确认安装的是匹配版本。
 
@@ -55,6 +55,10 @@ flowchart LR
 
 配对配置由用户主动从浏览器复制到 IINA，本地插件偏好设置存储登录令牌（**不是系统钥匙串**）。令牌不会被加入远程视频直链。请勿将配对配置、登录信息、带 `api_key` 的链接提交到 GitHub 或贴到 Issue。
 
+## Emby STRM 直连
+
+在 Emby 影片详情页，点击原生播放操作下方的外部播放器设置，开启「STRM 直连」并保存。再次进入设置点击「检测播放线路」，查看脚本是否解析到原始 HTTP(S) 链接，或回退到 Emby 播放接口。检测仅请求媒体元数据，不请求视频、不跟随 302；真实可播放性取决于远程源、播放器的网络访问和重定向支持。需要请求头、打开会话或未暴露原始链接的媒体源会回退到服务器接口。原始链接不会附加 Emby Token。IINA 的外挂字幕桥接仍仅支持 Jellyfin。
+
 ## 常见问题
 
 | 现象 | 建议 |
@@ -91,7 +95,7 @@ npm run pack
 - 维护者：更新 `Info.json`、`package.json`、`package-lock.json` 的版本，递增 `ghVersion`；油猴脚本变更时同步更新其 `@version`。更新双语日志、README 版本与下载指引，运行 `npm run check` 并提交生成的 `dist/index.js`。
 - 将新版本的 `Info.json` 合并到 main 会自动发布，也可在 Actions → Publish release → Run workflow 中手动发布，或推送与插件版本一致的 `vX.Y.Z` 标签。流程会校验版本、打包、生成 SHA-256 校验文件并创建 GitHub Release，不覆盖已发布的版本。
 
-v0.2.2 / v1.2.8 仅更新油猴脚本名称、作者署名及发布信息，播放逻辑未改动。v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
+v0.2.3 / v1.2.9 调整 Emby 详情页外部播放器按钮的位置：原生播放操作下方独立一行、左对齐、窄屏自动换行；Emby STRM 直连优先查询 PlaybackInfo 并增加线路检测；Jellyfin 布局和播放逻辑不变。v0.2.2 / v1.2.8 仅更新油猴脚本名称、作者署名及发布信息，播放逻辑未改动。v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
 
 ## 署名及许可证
 

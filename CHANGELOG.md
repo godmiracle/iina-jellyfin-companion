@@ -1,5 +1,23 @@
 # 更新日志 / Changelog
 
+## v0.2.3 — 2026-12-24
+
+IINA 插件 0.2.3 · 油猴脚本 1.2.9 / IINA plugin 0.2.3 · Userscript 1.2.9
+
+### 中文
+
+- 修复高版本 Emby 详情页外部播放器按钮位置偏右、显示在媒体选择器上方的问题。
+- 在 Emby 原生播放操作组内增加独立、左对齐的外部播放器行，窄屏自动换行。
+- Emby STRM 直连新增 PlaybackInfo 查询、准确匹配媒体源、保留原始签名链接及「检测播放线路」，未获得直链或需要特殊请求头时回退至 Emby 接口。
+- 处理原生控件延迟渲染导致工具栏顺序变化的情况，保留 Jellyfin 原有布局、设置及播放逻辑。IINA 插件仅为组合发布递增版本。
+
+### English
+
+- Fix external-player buttons appearing too far right and above media selectors in newer Emby detail pages.
+- Mount a separate, left-aligned external-player row within Emby's native playback controls, with responsive wrapping.
+- Resolve Emby STRM URLs through PlaybackInfo, match the selected media source, preserve signed URLs and expose route diagnostics; fall back to Emby when a source is unavailable or requires special headers.
+- Handle late-rendered native controls while preserving Jellyfin's existing layout, settings and playback behavior. The IINA plugin version is bumped only for a coordinated release.
+
 ## v0.2.2 — 2026-12-24
 
 IINA 插件 0.2.2 · 油猴脚本 1.2.8 / IINA plugin 0.2.2 · Userscript 1.2.8
