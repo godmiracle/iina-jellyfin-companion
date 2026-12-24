@@ -87,7 +87,7 @@ npm run pack
 - IINA：通过 GitHub 仓库安装，或安装本仓库下载的插件包后，在 IINA 插件设置中检查更新。插件标识保持不变，更新通常保留配对设置；必要时重新配对。
 - 油猴：使用上方安装链接，脚本管理器会根据 `@version` 和更新地址检查更新。
 - 维护者：更新 `Info.json`、`package.json`、`package-lock.json` 的版本，递增 `ghVersion`；油猴脚本变更时同步更新其 `@version`。更新双语日志、README 版本与下载指引，运行 `npm run check` 并提交生成的 `dist/index.js`。
-- 在 Actions → Publish release → Run workflow 中选择 main 发布，或推送与插件版本一致的 `vX.Y.Z` 标签。流程会校验版本、打包、生成 SHA-256 校验文件并创建 GitHub Release，不覆盖已发布的版本。
+- 将新版本的 `Info.json` 合并到 main 会自动发布，也可在 Actions → Publish release → Run workflow 中手动发布，或推送与插件版本一致的 `vX.Y.Z` 标签。流程会校验版本、打包、生成 SHA-256 校验文件并创建 GitHub Release，不覆盖已发布的版本。
 
 目前 v0.2.1 / v1.2.7 是首次 GitHub 发布版本，在已测试的本地适配版 v0.2.0 / v1.2.6 基础上整理发布信息与更新地址，播放逻辑未改动。自动化测试覆盖 STRM 配对、原始链接恢复、字幕 API、媒体源选择与进度同步。不同 Jellyfin 服务器、远程视频源和 IINA 版本仍需自行验证。
 

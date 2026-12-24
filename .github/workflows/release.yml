@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: [main]
+    paths:
+      - Info.json
+      - .github/workflows/release.yml
 
 permissions:
   contents: read
@@ -47,6 +51,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BUILD_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
         shell: bash
         run: |
           set -euo pipefail
@@ -59,6 +65,7 @@ jobs:
           tag="${tag%.iinaplgz}"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; refusing to overwrite."
+            if [[ "$EVENT_NAME" == push && "$REF_TYPE" == branch ]]; then exit 0; fi
             exit 1
           fi
           # An existing tag must resolve to this build, not an older commit.

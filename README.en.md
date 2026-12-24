@@ -87,7 +87,7 @@ npm run pack
 - IINA: Install from this GitHub repository or its plugin package, then check for updates in IINA plugin settings. The plugin identifier stays unchanged, so preferences should normally be retained; re-pair if needed.
 - Userscript: Install using the link above; compatible managers check the script version and update URL.
 - Maintainers: Update the version in `Info.json`, `package.json` and `package-lock.json`, increment `ghVersion`, and bump the userscript version when it changes. Update the bilingual changelog, README versions and download guidance. Run `npm run check` and commit the generated `dist/index.js`.
-- In Actions → Publish release → Run workflow, select main, or push a matching `vX.Y.Z` tag. The workflow validates versions, packages files, produces SHA-256 checksums and creates a GitHub release without overwriting an existing release.
+- Merging a new version of `Info.json` into main publishes automatically. Alternatively, select main in Actions → Publish release → Run workflow, or push a matching `vX.Y.Z` tag. The workflow validates versions, packages files, produces SHA-256 checksums and creates a GitHub release without overwriting an existing release.
 
 v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
 
