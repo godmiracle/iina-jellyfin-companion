@@ -53,6 +53,10 @@ export function createSubtitleLoader({ http, utils, core, log }) {
   function load({ context, playbackInfo, isCurrent }) {
     const jobGeneration = ++generation;
     const { mediaSource, streams } = subtitleStreams(playbackInfo);
+    if (context.subtitleIndex != null) {
+      streams.sort((a, b) => Number(Number(a.Index) === context.subtitleIndex) -
+        Number(Number(b.Index) === context.subtitleIndex));
+    }
 
     const run = async () => {
       if (!mediaSource || streams.length === 0) {

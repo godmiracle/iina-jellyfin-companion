@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8">
+<body>
+  <div class="pref-section">
+    <label for="bridge_config"><strong>Jellyfin STRM 配对配置</strong></label>
+    <input id="bridge_config" type="password" style="width:100%;margin-top:6px" placeholder="粘贴油猴脚本复制的配置"/>
+    <p class="small secondary pref-help">在 Jellyfin 网页外部播放器设置中点击「复制 IINA 配对配置」，将内容粘贴到这里，关闭设置保存。配置包含当前 Jellyfin 登录令牌，仅保存在 IINA 本地插件设置中，请勿分享。</p>
+    <button id="clear" type="button">清空配对配置</button>
+    <script>
+    const el = document.getElementById('bridge_config');
+    const prefs = window.iina.preferences;
+    prefs.get('bridge_config', (value) => { el.value = value || ''; });
+    el.addEventListener('input', () => prefs.set('bridge_config', el.value));
+    document.getElementById('clear').addEventListener('click', () => {
+      el.value=''; prefs.set('bridge_config','');
+    });
+    </script>
+  </div>
+</body>

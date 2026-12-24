@@ -66,11 +66,17 @@ export function createJellyfinApi({ http, deviceId, version = '0.1.2' }) {
       `${context.serverBase}/Items/${encodeURIComponent(context.itemId)}/PlaybackInfo`,
       context.apiKey
     );
-    const url = `${authenticatedUrl}&UserId=${encodeURIComponent(userId)}`;
+    const url = `${authenticatedUrl}&UserId=${encodeURIComponent(userId)}` +
+      (context.mediaSourceId ? `&MediaSourceId=${encodeURIComponent(context.mediaSourceId)}` : '');
     const response = await http.get(url, { headers: headers(context.apiKey) });
     ensureSuccess(response, 'PlaybackInfo');
     const data = responseData(response);
     if (!data) throw new Error('PlaybackInfo returned no data');
+    if (context.mediaSourceId) {
+      const matching = data.MediaSources?.find(source => source.Id === context.mediaSourceId);
+      if (!matching) throw new Error('Selected media source not found');
+      return { ...data, MediaSources: [matching] };
+    }
     return data;
   }
 

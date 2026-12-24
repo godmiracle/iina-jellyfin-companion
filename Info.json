@@ -1,8 +1,8 @@
 {
-  "name": "Jellyfin Companion",
-  "identifier": "com.yxwyoyoyo.iina-jellyfin-companion",
-  "version": "0.1.4",
-  "description": "Loads Jellyfin subtitles, builds season playlists, and reports playback progress.",
+  "name": "Jellyfin Companion \u00b7 STRM",
+  "identifier": "local.jellyfin.companion.strm",
+  "version": "0.2.1",
+  "description": "Jellyfin STRM direct play, NAS subtitles, and progress sync. Based on Jellyfin Companion.",
   "author": {
     "name": "yxwyoyoyo",
     "url": "https://github.com/yxwyoyoyo"
@@ -16,9 +16,11 @@
   "allowedDomains": [
     "*"
   ],
-  "ghRepo": "yxwyoyoyo/iina-jellyfin-companion",
-  "ghVersion": 2,
   "preferenceDefaults": {
-    "device_id": ""
-  }
+    "device_id": "",
+    "bridge_config": ""
+  },
+  "preferencesPage": "preferences.html",
+  "ghRepo": "godmiracle/iina-jellyfin-companion",
+  "ghVersion": 1
 }

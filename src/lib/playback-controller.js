@@ -108,7 +108,7 @@ export function createPlaybackController({
       generation: ++generation,
       position: numericPosition(getStatus()) ?? 0,
       playSessionId: null,
-      mediaSourceId: context.itemId,
+      mediaSourceId: context.mediaSourceId || context.itemId,
       elapsed: 0,
       inFlight: null,
       pendingStart: null,
@@ -127,6 +127,10 @@ export function createPlaybackController({
       session.mediaSourceId = playbackInfo.MediaSources?.[0]?.Id || context.itemId;
     } catch (error) {
       log(`PlaybackInfo failed: ${error.message}`);
+      if (context.bridge && current === session) {
+        current = null;
+        return null;
+      }
     }
 
     if (current !== session) return null;

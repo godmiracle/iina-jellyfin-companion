@@ -1,0 +1,90 @@
+# Jellyfin Companion · STRM
+
+[中文](README.md) | **English**
+
+A lightweight Jellyfin playback companion for IINA on macOS, forked from [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion). Together with the embyLaunchPotplayer userscript, it loads Jellyfin external subtitles and reports playback progress while playing an STRM's original video URL.
+
+Ideal for libraries where Jellyfin manages local STRM files, metadata and external subtitles, and the player accesses remote videos directly. No additional media browser or video proxy is required.
+
+## Downloads
+
+| Component | Version | Install |
+| --- | --- | --- |
+| IINA Jellyfin Companion · STRM | 0.2.1 | [Download .iinaplgz](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/downloads/Jellyfin-Companion-STRM-v0.2.1.iinaplgz) |
+| embyLaunchPotplayer | 1.2.7 | [Install userscript](https://raw.githubusercontent.com/godmiracle/iina-jellyfin-companion/main/userscript/embyLaunchPotplayer.user.js) |
+
+Alternatively, select Install from GitHub in IINA's plugin settings and enter `godmiracle/iina-jellyfin-companion`. For first-time setup, the local package makes it easier to confirm the matching version.
+
+## Features
+
+- Preserve the original HTTP(S) STRM video URL and its 302 redirects; no added video proxy.
+- Load Jellyfin external subtitle files in supported formats such as SRT, ASS, SSA and VTT.
+- Match the actual item and media source IDs for subtitles and playback reporting.
+- Continue to use existing userscript launchers, including SenPlayer.
+- No changes to IINA source code or relaxation of URL scheme security restrictions.
+- Only append bridge metadata for IINA when explicitly enabled, then remove it before mpv opens the stream.
+
+## Installation and initial pairing
+
+**Requirements:** macOS, IINA 1.4 or later (development used 1.5.2), a signed-in Jellyfin Web session, and a compatible userscript manager such as Tampermonkey. A trusted HTTPS Jellyfin address is recommended.
+
+1. In IINA Settings → Plugins, disable the upstream Jellyfin Companion and other Jellyfin playback-reporting plugins to avoid duplicate updates.
+2. Open the downloaded `.iinaplgz`, or choose Install Local Package in IINA's plugin settings. Enable the plugin and restart IINA.
+3. Install/update the linked userscript and refresh Jellyfin Web. Open a video details page, then click the gear beside the external player buttons.
+4. Select IINA, keep **STRM 直连** (STRM direct play) enabled, and click **复制 IINA 配对配置** (Copy IINA pairing configuration).
+5. In IINA Settings → Plugins → Jellyfin Companion · STRM → Preferences, paste the copied configuration in the pairing field and close Settings to save. **It contains the current login token; do not share it. Clear the clipboard after pasting if desired.**
+6. Back in Jellyfin, enable **IINA STRM 字幕桥接** (IINA STRM subtitle bridge), save, and click IINA.
+7. Check the subtitle menu after playback starts. The plugin should display `Jellyfin: loaded N/N subtitles`. If there are multiple external tracks, select the desired track in IINA.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Jellyfin Web and userscript] -->|Video URL and non-token item marker| B[IINA plugin]
+  B -->|Strip marker; restore original URL| C[Remote video source]
+  B -->|Item ID and media source ID| D[Jellyfin API]
+  D -->|External subtitles| B
+  B -->|Playback progress| D
+```
+
+The userscript appends an IINA-specific URL marker containing only a random pairing identifier, item ID, media source ID and subtitle index. The plugin uses mpv's `on_load` hook to restore the original video URL, retrieves the external subtitle files from Jellyfin, and loads them through IINA's plugin API.
+
+The user explicitly copies the pairing configuration from the browser to IINA. The Jellyfin login token is stored in the plugin's local preferences (**not the system Keychain**), and is not added to the remote video URL. Never submit pairing configs, authentication data or URLs containing `api_key` to GitHub or issues.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Copy IINA pairing button is missing | Select IINA in the userscript settings and save; verify this is Jellyfin, not Emby |
+| Pairing configuration warning | Copy a fresh config, paste it and close IINA Settings; re-pair after changing account or server |
+| Subtitles do not appear | Confirm the native Jellyfin Web player recognizes them, use the userscript's **检测字幕** (Check subtitles) button, and inspect IINA's plugin console (redact credentials) |
+| Video cannot open | Disable the IINA bridge and test plain IINA direct play; some remote sources may restrict players or redirects |
+| Duplicate playback updates | Disable other Jellyfin progress-sync plugins |
+| Userscript updates | Install from the GitHub link above; the script points its update URL to this repository |
+
+Automatic season playlist population is disabled in STRM bridge mode because the upstream Download API might return an STRM text file instead of a video. Ordinary Jellyfin Download URLs retain upstream behavior. Network playback compatibility with Movist Pro is not guaranteed; this plugin targets IINA.
+
+## Development and build
+
+Node.js 18+ is required. Packaging requires IINA installed at `/Applications/IINA.app`.
+
+```sh
+npm ci
+npm run check
+npm run pack
+```
+
+- `src/`: plugin source
+- `dist/index.js`: bundled plugin entry for IINA's GitHub installation
+- `userscript/`: userscript and its test
+- `downloads/`: versioned IINA installation packages
+
+v0.2.1 / v1.2.7 is the first GitHub publishing version. It updates metadata and update links from the tested local v0.2.0 / v1.2.6 pair without changing playback behavior. Automated tests cover STRM pairing, original URL recovery, subtitle API, media-source selection and progress sync. Different Jellyfin servers, remote video sources and IINA versions still need real-world validation.
+
+## Credits and licenses
+
+- Original IINA plugin: [yxwyoyoyo/iina-jellyfin-companion](https://github.com/yxwyoyoyo/iina-jellyfin-companion), MIT; see [LICENSE](LICENSE) and [upstream README](UPSTREAM-README.md).
+- Original userscript: [bpking1/embyExternalUrl](https://github.com/bpking1/embyExternalUrl), MIT; see retained attribution in the script and its [license](userscript/LICENSE).
+- STRM adaptation and maintenance: [@godmiracle](https://github.com/godmiracle).
+
+Independent community project; not affiliated with Jellyfin or IINA. Use only with media and servers you are authorized to access.
